@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Home, Route as RouteIcon, Wallet } from "lucide-react";
+import { Bell, Home, Navigation, Route as RouteIcon, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { LINES, type Line } from "@/lib/transit";
+import { LINES, type Line, type Trip } from "@/lib/transit";
+import { LiveScreen } from "@/components/transit/LiveScreen";
 import { AlertsScreen, HomeScreen, PayScreen, PlanScreen, type Alert, type Payment } from "@/components/transit/screens";
 
 export const Route = createFileRoute("/")({
@@ -36,7 +37,7 @@ function makeAlert(): Alert {
   return { id: uid++, time: new Date(), lineId: line.id, ...t };
 }
 
-type Tab = "inicio" | "rutas" | "pagar" | "avisos";
+type Tab = "inicio" | "rutas" | "vivo" | "pagar" | "avisos";
 
 function App() {
   const [tab, setTab] = useState<Tab>("inicio");
@@ -44,7 +45,7 @@ function App() {
   const [unread, setUnread] = useState(0);
   const [balance, setBalance] = useState(150);
   const [history, setHistory] = useState<Payment[]>([]);
-  const [payLine, setPayLine] = useState<Line>(LINES[0]!);
+  const [trip, setTrip] = useState<Trip | null>(null);
   const [mounted, setMounted] = useState(false);
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -69,7 +70,7 @@ function App() {
   const status: Record<string, Alert["level"] | undefined> = {};
   for (const a of [...alerts].reverse()) if (a.lineId) status[a.lineId] = a.level === "info" ? undefined : a.level;
 
-  const nav: Array<[Tab, string, typeof Home]> = [["inicio", "Inicio", Home], ["rutas", "Rutas", RouteIcon], ["pagar", "Pagar", Wallet], ["avisos", "Avisos", Bell]];
+  const nav: Array<[Tab, string, typeof Home]> = [["inicio", "Inicio", Home], ["rutas", "Rutas", RouteIcon], ["vivo", "En vivo", Navigation], ["pagar", "Saldo", Wallet], ["avisos", "Avisos", Bell]];
 
   // Horarios y saldo dependen de la hora local: se muestran solo en el navegador.
   if (!mounted) return <div className="min-h-screen bg-background" />;
@@ -88,14 +89,19 @@ function App() {
 
       <main className="flex-1 px-5 pb-28 pt-2">
         {tab === "inicio" && <HomeScreen status={status} onPlan={() => setTab("rutas")} />}
-        {tab === "rutas" && <PlanScreen onPay={(l) => { setPayLine(l); setTab("pagar"); }} />}
-        {tab === "pagar" && (
-          <PayScreen balance={balance} history={history} payLine={payLine} setPayLine={setPayLine}
-            onPaid={(l) => {
+        {tab === "rutas" && <PlanScreen onTrack={(t) => { setTrip(t); setTab("vivo"); }} />}
+        {tab === "vivo" && (
+          <LiveScreen key={trip ? JSON.stringify(trip.legs.map((l) => l.from + l.to)) : "none"} trip={trip} balance={balance}
+            onPlan={() => setTab("rutas")} onTopUp={() => setTab("pagar")}
+            onDone={() => { setTrip(null); setTab("inicio"); }}
+            onPay={(l: Line) => {
               setBalance((b) => b - l.fare);
               setHistory((h) => [{ id: uid++, label: `Pasaje ruta ${l.code}`, amount: -l.fare, time: new Date() }, ...h]);
               toast.success(`¡Pasaje pagado! Ruta ${l.code}`, { description: "Buen viaje 🚌" });
-            }}
+            }} />
+        )}
+        {tab === "pagar" && (
+          <PayScreen balance={balance} history={history}
             onTopUp={(n, ref) => {
               setBalance((b) => b + n);
               setHistory((h) => [{ id: uid++, label: `Recarga Pago Móvil · Ref ${ref}`, amount: n, time: new Date() }, ...h]);
@@ -106,14 +112,14 @@ function App() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md px-4 pb-4">
-        <div className="grid grid-cols-4 rounded-3xl bg-secondary p-2 shadow-card">
+        <div className="grid grid-cols-5 rounded-3xl bg-secondary p-2 shadow-card">
           {nav.map(([id, label, Icon]) => (
             <button key={id} onClick={() => { setTab(id); if (id === "avisos") setUnread(0); }}
               className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-xs font-semibold transition-colors ${tab === id ? "bg-primary text-primary-foreground" : "text-secondary-foreground/70"}`}>
               <Icon className="size-5" />
               {label}
               {id === "avisos" && unread > 0 && (
-                <span className="absolute right-4 top-1 flex size-5 items-center justify-center rounded-full bg-accent text-[10px] text-accent-foreground">{unread}</span>
+                <span className="absolute right-2 top-1 flex size-5 items-center justify-center rounded-full bg-accent text-[10px] text-accent-foreground">{unread}</span>
               )}
             </button>
           ))}

@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LINES, STOPS, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
 import { TransitMap } from "./TransitMap";
-import { FakeQr } from "./FakeQr";
 
 export type Alert = { id: number; level: "alto" | "medio" | "info"; title: string; body: string; time: Date; lineId?: string };
 export type Payment = { id: number; label: string; amount: number; time: Date };
@@ -198,7 +197,6 @@ export function PayScreen({ balance, history, onTopUp }: {
           </div>
           <Button type="submit" size="lg" className="w-full rounded-2xl">Confirmar recarga</Button>
         </form>
-      )}
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Movimientos</h2>
