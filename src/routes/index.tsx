@@ -30,7 +30,7 @@ const TEMPLATES: Array<(p: string) => Pick<Alert, "level" | "title" | "body">> =
 
 let uid = 1;
 function makeAlert(): Alert {
-  const line = LINES[Math.floor(Math.random() * LINES.length)];
+  const line = LINES[Math.floor(Math.random() * LINES.length)]!;
   const t = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)](PLACES[Math.floor(Math.random() * PLACES.length)]);
   return { id: uid++, time: new Date(), lineId: line.id, ...t };
 }
@@ -43,7 +43,7 @@ function App() {
   const [unread, setUnread] = useState(0);
   const [balance, setBalance] = useState(150);
   const [history, setHistory] = useState<Payment[]>([]);
-  const [payLine, setPayLine] = useState<Line>(LINES[0]);
+  const [payLine, setPayLine] = useState<Line>(LINES[0]!);
   const [mounted, setMounted] = useState(false);
   const tabRef = useRef(tab);
   tabRef.current = tab;
