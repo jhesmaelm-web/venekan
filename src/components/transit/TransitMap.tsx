@@ -14,8 +14,10 @@ export function pointAlong(ids: string[], t: number) {
     }
     d -= sg;
   }
-  return at(pts.length - export function TransitMap({ trip, focusStop, vehicle, className = "" }: { trip?: Trip | null; focusStop?: string; vehicle?: { x: number; y: number } | null; className?: string }) {
- []);
+  return at(pts.length - 1);
+}
+
+export function TransitMap({ trip, focusStop, vehicle, className = "" }: { trip?: Trip | null; focusStop?: string; vehicle?: { x: number; y: number } | null; className?: string }) {
 
   const tripStops = new Set(trip?.legs.flatMap((l) => l.stops));
   const dim = !!trip;
