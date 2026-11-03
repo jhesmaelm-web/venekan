@@ -48,13 +48,6 @@ export function TransitMap({ trip, focusStop, vehicle, className = "" }: { trip?
           fill="none" stroke="var(--primary)" strokeWidth="0.6" strokeDasharray="1.2 1" strokeLinecap="round" />
       ))}
 
-      {vehicle && (
-        <g>
-          <circle cx={vehicle.x} cy={vehicle.y} r="2.4" fill="var(--primary)" className="pulse-ring" />
-          <rect x={vehicle.x - 2} y={vehicle.y - 1.3} width="4" height="2.6" rx="0.7" fill="var(--primary)" stroke="var(--map-bg)" strokeWidth="0.4" />
-        </g>
-      )}
-
       {STOPS.map((s) => {
         const on = tripStops.has(s.id) || focusStop === s.id;
         return (
@@ -66,6 +59,13 @@ export function TransitMap({ trip, focusStop, vehicle, className = "" }: { trip?
           </g>
         );
       })}
+      {vehicle && (
+        <g>
+          <circle cx={vehicle.x} cy={vehicle.y} r="2.4" fill="var(--primary)" className="pulse-ring" />
+          <rect x={vehicle.x - 2} y={vehicle.y - 1.3} width="4" height="2.6" rx="0.7" fill="var(--primary)" stroke="var(--map-bg)" strokeWidth="0.4" />
+        </g>
+      )}
+
     </svg>
   );
 }
