@@ -44,10 +44,12 @@ function App() {
   const [balance, setBalance] = useState(150);
   const [history, setHistory] = useState<Payment[]>([]);
   const [payLine, setPayLine] = useState<Line>(LINES[0]);
+  const [mounted, setMounted] = useState(false);
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
   useEffect(() => {
+    setMounted(true);
     setAlerts([makeAlert(), makeAlert(), makeAlert()]);
     const id = setInterval(() => {
       const a = makeAlert();
@@ -67,6 +69,9 @@ function App() {
   for (const a of [...alerts].reverse()) if (a.lineId) status[a.lineId] = a.level === "info" ? undefined : a.level;
 
   const nav: Array<[Tab, string, typeof Home]> = [["inicio", "Inicio", Home], ["rutas", "Rutas", RouteIcon], ["pagar", "Pagar", Wallet], ["avisos", "Avisos", Bell]];
+
+  // Horarios y saldo dependen de la hora local: se muestran solo en el navegador.
+  if (!mounted) return <div className="min-h-screen bg-background" />;
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
