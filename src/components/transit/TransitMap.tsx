@@ -3,17 +3,19 @@ import { LINES, STOPS, stopById, type Trip } from "@/lib/transit";
 
 function pointAlong(ids: string[], t: number) {
   const pts = ids.map(stopById);
-  const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+  const at = (i: number) => pts[i]!;
+  const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - at(i).x, p.y - at(i).y));
   const total = segs.reduce((a, b) => a + b, 0);
   let d = t * total;
   for (let i = 0; i < segs.length; i++) {
-    if (d <= segs[i]) {
-      const f = d / segs[i];
-      return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f };
+    const sg = segs[i]!;
+    if (d <= sg) {
+      const f = d / sg;
+      return { x: at(i).x + (at(i + 1).x - at(i).x) * f, y: at(i).y + (at(i + 1).y - at(i).y) * f };
     }
-    d -= segs[i];
+    d -= sg;
   }
-  return pts[pts.length - 1];
+  return at(pts.length - 1);
 }
 
 export function TransitMap({ trip, focusStop, className = "" }: { trip?: Trip | null; focusStop?: string; className?: string }) {

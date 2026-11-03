@@ -125,7 +125,7 @@ export function PlanScreen({ onPay }: { onPay: (line: Line) => void }) {
                       <LineBadge line={leg.line} />
                       <div className="flex-1">
                         <p className="font-semibold">Agarra la camioneta {leg.line.code}</p>
-                        <p className="text-xs text-muted-foreground">Dirección {stopById(leg.stops[leg.stops.length - 1]).name}</p>
+                        <p className="text-xs text-muted-foreground">Dirección {stopById(leg.to).name}</p>
                       </div>
                       <Button size="sm" onClick={() => onPay(leg.line)}><QrCode /> Pagar</Button>
                     </div>
@@ -196,9 +196,9 @@ export function PayScreen({ balance, history, payLine, onPaid, onTopUp, setPayLi
           onSubmit={(e) => {
             e.preventDefault();
             const n = Number(amount);
-            if (!n || n <= 0) return toast.error("Monto inválido");
-            if (!/^04\d{9}$/.test(phone)) return toast.error("Teléfono inválido (ej. 04141234567)");
-            if (ref.length < 4) return toast.error("Coloca la referencia del pago");
+            if (!n || n <= 0) { toast.error("Monto inválido"); return; }
+            if (!/^04\d{9}$/.test(phone)) { toast.error("Teléfono inválido (ej. 04141234567)"); return; }
+            if (ref.length < 4) { toast.error("Coloca la referencia del pago"); return; }
             onTopUp(n, ref);
             setRef("");
           }}>
@@ -210,7 +210,7 @@ export function PayScreen({ balance, history, payLine, onPaid, onTopUp, setPayLi
             <Select value={bank} onValueChange={setBank}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {[["0102", "Banco de Venezuela"], ["0134", "Banesco"], ["0105", "Mercantil"], ["0108", "Provincial"], ["0191", "BNC"]].map(([c, n]) => <SelectItem key={c} value={c}>{c} · {n}</SelectItem>)}
+                {([["0102", "Banco de Venezuela"], ["0134", "Banesco"], ["0105", "Mercantil"], ["0108", "Provincial"], ["0191", "BNC"]] as const).map(([c, n]) => <SelectItem key={c} value={c}>{c} · {n}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

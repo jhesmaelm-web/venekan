@@ -31,7 +31,8 @@ const TEMPLATES: Array<(p: string) => Pick<Alert, "level" | "title" | "body">> =
 let uid = 1;
 function makeAlert(): Alert {
   const line = LINES[Math.floor(Math.random() * LINES.length)]!;
-  const t = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)](PLACES[Math.floor(Math.random() * PLACES.length)]);
+  const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]!;
+  const t = pick(TEMPLATES)(pick(PLACES));
   return { id: uid++, time: new Date(), lineId: line.id, ...t };
 }
 

@@ -6,7 +6,7 @@ export function FakeQr({ value, size = 200 }: { value: string; size?: number }) 
   for (const c of value) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507)) >>> 0) / 4294967296;
   const finder = (x: number, y: number) =>
-    [[0, 0], [n - 7, 0], [0, n - 7]].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+    ([[0, 0], [n - 7, 0], [0, n - 7]] as [number, number][]).some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
   const cells: ReactElement[] = [];
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) if (!finder(x, y) && rnd() > 0.52) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />);

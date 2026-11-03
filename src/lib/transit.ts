@@ -77,8 +77,8 @@ export function planTrip(from: string, to: string): Trip | null {
       for (const dir of [1, -1]) {
         const j = i + dir;
         if (j < 0 || j >= line.stops.length) continue;
-        const seg = line.minutes[dir === 1 ? i : j];
-        const next: State = { stop: line.stops[j], line: line.id, cost: cur.cost + seg + penalty, prev: cur };
+        const seg = line.minutes[dir === 1 ? i : j]!;
+        const next: State = { stop: line.stops[j]!, line: line.id, cost: cur.cost + seg + penalty, prev: cur };
         const k = `${next.stop}|${next.line}`;
         if (next.cost < (best.get(k) ?? Infinity)) {
           best.set(k, next.cost);
@@ -94,15 +94,16 @@ export function planTrip(from: string, to: string): Trip | null {
     for (let s: State | null = end; s; s = s.prev) path.unshift(s);
     const legs: Leg[] = [];
     for (let i = 1; i < path.length; i++) {
-      const s = path[i];
+      const s = path[i]!;
+      const p = path[i - 1]!;
       const last = legs[legs.length - 1];
-      const segMin = s.cost - path[i - 1].cost - (path[i - 1].line && path[i - 1].line !== s.line ? TRANSFER_MINUTES : 0);
+      const segMin = s.cost - p.cost - (p.line && p.line !== s.line ? TRANSFER_MINUTES : 0);
       if (last && last.line.id === s.line) {
         last.stops.push(s.stop);
         last.to = s.stop;
         last.minutes += segMin;
       } else {
-        legs.push({ line: lineById(s.line!), from: path[i - 1].stop, to: s.stop, stops: [path[i - 1].stop, s.stop], minutes: segMin });
+        legs.push({ line: lineById(s.line!), from: p.stop, to: s.stop, stops: [p.stop, s.stop], minutes: segMin });
       }
     }
     return {
