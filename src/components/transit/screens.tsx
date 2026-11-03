@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { ArrowDownUp, Bus, Clock, MapPin, Repeat, Smartphone, Wallet, QrCode, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { ArrowDownUp, Clock, MapPin, Repeat, Smartphone, Wallet, Navigation, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LINES, STOPS, nextArrival, planTrip, stopById, type Line } from "@/lib/transit";
+import { LINES, STOPS, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
 import { TransitMap } from "./TransitMap";
 import { FakeQr } from "./FakeQr";
 
@@ -76,7 +76,7 @@ export function HomeScreen({ status, onPlan }: { status: Record<string, Alert["l
 }
 
 /* ---------- Rutas ---------- */
-export function PlanScreen({ onPay }: { onPay: (line: Line) => void }) {
+export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
   const [from, setFrom] = useState("petare");
   const [to, setTo] = useState("silencio");
   const trip = useMemo(() => planTrip(from, to), [from, to]);
@@ -107,6 +107,9 @@ export function PlanScreen({ onPay }: { onPay: (line: Line) => void }) {
               </div>
             ))}
           </div>
+          <Button size="lg" className="h-14 w-full rounded-2xl text-base" onClick={() => onTrack(trip)}>
+            <Navigation /> Seguir en vivo
+          </Button>
           <TransitMap trip={trip} />
           <ol className="space-y-3">
             {trip.legs.map((leg, i) => {
@@ -127,7 +130,6 @@ export function PlanScreen({ onPay }: { onPay: (line: Line) => void }) {
                         <p className="font-semibold">Agarra la camioneta {leg.line.code}</p>
                         <p className="text-xs text-muted-foreground">Dirección {stopById(leg.to).name}</p>
                       </div>
-                      <Button size="sm" onClick={() => onPay(leg.line)}><QrCode /> Pagar</Button>
                     </div>
                     <div className="mt-3 flex items-center gap-4 text-sm">
                       <span className="flex items-center gap-1"><Clock className="size-4 text-muted-foreground" /> Pasa {fmtTime(depart)} ({wait} min)</span>
@@ -151,16 +153,13 @@ export function PlanScreen({ onPay }: { onPay: (line: Line) => void }) {
 }
 
 /* ---------- Pagar ---------- */
-export function PayScreen({ balance, history, payLine, onPaid, onTopUp, setPayLine }: {
-  balance: number; history: Payment[]; payLine: Line; setPayLine: (l: Line) => void;
-  onPaid: (l: Line) => void; onTopUp: (amount: number, ref: string) => void;
+export function PayScreen({ balance, history, onTopUp }: {
+  balance: number; history: Payment[]; onTopUp: (amount: number, ref: string) => void;
 }) {
-  const [mode, setMode] = useState<"qr" | "recarga">("qr");
   const [amount, setAmount] = useState("200");
   const [phone, setPhone] = useState("");
   const [ref, setRef] = useState("");
   const [bank, setBank] = useState("0102");
-  const code = `VAMONOS-${payLine.code}-${Math.floor(Date.now() / 30000)}`;
 
   return (
     <div className="space-y-5">
@@ -169,29 +168,7 @@ export function PayScreen({ balance, history, payLine, onPaid, onTopUp, setPayLi
         <p className="mt-1 font-display text-4xl font-extrabold">{fmtBs(balance)}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1">
-        {(["qr", "recarga"] as const).map((m) => (
-          <button key={m} onClick={() => setMode(m)}
-            className={`rounded-xl py-2 text-sm font-semibold ${mode === m ? "bg-card shadow-card" : "text-muted-foreground"}`}>
-            {m === "qr" ? "Pagar con QR" : "Recargar (Pago Móvil)"}
-          </button>
-        ))}
-      </div>
-
-      {mode === "qr" ? (
-        <div className="space-y-4 rounded-3xl bg-card p-5 text-center shadow-card">
-          <Select value={payLine.id} onValueChange={(v) => setPayLine(LINES.find((l) => l.id === v)!)}>
-            <SelectTrigger className="h-12 rounded-2xl"><SelectValue /></SelectTrigger>
-            <SelectContent>{LINES.map((l) => <SelectItem key={l.id} value={l.id}>{l.code} · {l.name} — {fmtBs(l.fare)}</SelectItem>)}</SelectContent>
-          </Select>
-          <div className="flex justify-center"><FakeQr value={code} size={210} /></div>
-          <p className="text-sm text-muted-foreground">Muéstrale este código al chofer al subir. Se renueva cada 30 s.</p>
-          <Button size="lg" className="w-full rounded-2xl" disabled={balance < payLine.fare} onClick={() => onPaid(payLine)}>
-            <Bus /> Simular escaneo · {fmtBs(payLine.fare)}
-          </Button>
-          {balance < payLine.fare && <p className="text-sm text-destructive">Saldo insuficiente, recarga con Pago Móvil.</p>}
-        </div>
-      ) : (
+      <p className="text-sm text-muted-foreground">El pasaje se paga a bordo, cuando ya te montaste. Aquí recargas tu saldo.</p>
         <form className="space-y-3 rounded-3xl bg-card p-5 shadow-card"
           onSubmit={(e) => {
             e.preventDefault();
