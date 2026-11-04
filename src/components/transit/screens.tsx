@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LINES, STOPS, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
 import { TransitMap } from "./TransitMap";
+import { EMERGENCY_FARES } from "@/lib/wallet";
 
 export type Alert = { id: number; level: "alto" | "medio" | "info"; title: string; body: string; time: Date; lineId?: string };
 export type Payment = { id: number; label: string; amount: number; time: Date };
@@ -152,8 +153,8 @@ export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
 }
 
 /* ---------- Pagar ---------- */
-export function PayScreen({ balance, history, onTopUp }: {
-  balance: number; history: Payment[]; onTopUp: (amount: number, ref: string) => void;
+export function PayScreen({ balance, emergencyUsed, history, onTopUp }: {
+  balance: number; emergencyUsed: number; history: Payment[]; onTopUp: (amount: number, ref: string) => void;
 }) {
   const [amount, setAmount] = useState("200");
   const [phone, setPhone] = useState("");
@@ -163,16 +164,20 @@ export function PayScreen({ balance, history, onTopUp }: {
   return (
     <div className="space-y-5">
       <div className="rounded-3xl bg-secondary p-5 text-secondary-foreground shadow-card">
-        <p className="flex items-center gap-2 text-sm opacity-70"><Wallet className="size-4" /> Saldo disponible</p>
+        <p className="flex items-center gap-2 text-sm opacity-70"><Wallet className="size-4" /> {balance < 0 ? "Saldo en negativo" : "Saldo disponible"}</p>
         <p className="mt-1 font-display text-4xl font-extrabold">{fmtBs(balance)}</p>
       </div>
 
-      <p className="text-sm text-muted-foreground">El pasaje se paga a bordo, cuando ya te montaste. Aquí recargas tu saldo.</p>
+      <section className="space-y-2 border-b pb-4">
+        <h2 className="font-bold">Crédito de emergencia</h2>
+        <p className="text-sm">{Math.max(0, EMERGENCY_FARES - emergencyUsed).toLocaleString("es-VE", { maximumFractionDigits: 2 })} de {EMERGENCY_FARES} pasajes disponibles</p>
+        {balance < 0 && <p className="text-sm text-destructive">Deuda pendiente: {fmtBs(-balance)}. Tu próxima recarga cancela primero esta deuda.</p>}
+      </section>
         <form className="space-y-3 rounded-3xl bg-card p-5 shadow-card"
           onSubmit={(e) => {
             e.preventDefault();
             const n = Number(amount);
-            if (!n || n <= 0) { toast.error("Monto inválido"); return; }
+            if (!Number.isFinite(n) || n <= 0) { toast.error("Monto inválido"); return; }
             if (!/^04\d{9}$/.test(phone)) { toast.error("Teléfono inválido (ej. 04141234567)"); return; }
             if (ref.length < 4) { toast.error("Coloca la referencia del pago"); return; }
             onTopUp(n, ref);
