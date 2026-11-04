@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, Home, Navigation, Route as RouteIcon, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { LINES, type Line, type Trip } from "@/lib/transit";
@@ -42,13 +42,10 @@ type Tab = "inicio" | "rutas" | "vivo" | "pagar" | "avisos";
 function App() {
   const [tab, setTab] = useState<Tab>("inicio");
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [unread, setUnread] = useState(0);
   const [balance, setBalance] = useState(150);
   const [history, setHistory] = useState<Payment[]>([]);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [mounted, setMounted] = useState(false);
-  const tabRef = useRef(tab);
-  tabRef.current = tab;
 
   useEffect(() => {
     setMounted(true);
@@ -107,13 +104,10 @@ function App() {
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md px-4 pb-4">
         <div className="grid grid-cols-5 rounded-3xl bg-secondary p-2 shadow-card">
           {nav.map(([id, label, Icon]) => (
-            <button key={id} onClick={() => { setTab(id); if (id === "avisos") setUnread(0); }}
+            <button key={id} onClick={() => setTab(id)}
               className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-xs font-semibold transition-colors ${tab === id ? "bg-primary text-primary-foreground" : "text-secondary-foreground/70"}`}>
               <Icon className="size-5" />
               {label}
-              {id === "avisos" && unread > 0 && (
-                <span className="absolute right-2 top-1 flex size-5 items-center justify-center rounded-full bg-accent text-[10px] text-accent-foreground">{unread}</span>
-              )}
             </button>
           ))}
         </div>
