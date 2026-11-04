@@ -9,9 +9,9 @@ import { AlertsScreen, HomeScreen, PayScreen, PlanScreen, type Alert, type Payme
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vámonos — Camionetas de Caracas en tu móvil" },
+      { title: "Venekan — Camionetas de Caracas en tu móvil" },
       { name: "description", content: "Pregunta cómo llegar, qué camioneta agarrar y dónde transbordar. Paga con QR o Pago Móvil y recibe avisos de tráfico en vivo." },
-      { property: "og:title", content: "Vámonos — Camionetas de Caracas en tu móvil" },
+      { property: "og:title", content: "Venekan — Camionetas de Caracas en tu móvil" },
       { property: "og:description", content: "Rutas, horarios de llegada, pago con QR y tráfico en vivo en Caracas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,18 +52,7 @@ function App() {
 
   useEffect(() => {
     setMounted(true);
-    setAlerts([makeAlert(), makeAlert(), makeAlert()]);
-    const id = setInterval(() => {
-      const a = makeAlert();
-      setAlerts((prev) => [a, ...prev].slice(0, 30));
-      if (tabRef.current !== "avisos") setUnread((u) => u + 1);
-      const line = LINES.find((l) => l.id === a.lineId);
-      const msg = `${line ? `Ruta ${line.code} · ` : ""}${a.title}`;
-      if (a.level === "alto") toast.error(msg, { description: a.body });
-      else if (a.level === "medio") toast.warning(msg, { description: a.body });
-      else toast.info(msg, { description: a.body });
-    }, 20000);
-    return () => clearInterval(id);
+    setAlerts([makeAlert(), makeAlert(), makeAlert()].map((a) => ({ ...a, title: `Ejemplo · ${a.title}` })));
   }, []);
 
   // estado de tráfico por línea = último aviso de esa línea
@@ -80,12 +69,16 @@ function App() {
       <header className="flex items-center justify-between px-5 pb-2 pt-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Caracas</p>
-          <p className="font-display text-2xl font-extrabold">Vámonos<span className="text-primary">.</span></p>
+          <p className="font-display text-2xl font-extrabold lowercase">venekan<span className="text-accent">.</span></p>
         </div>
         <button onClick={() => setTab("pagar")} className="rounded-full bg-secondary px-4 py-2 font-display text-sm font-bold text-secondary-foreground">
           Bs {balance.toFixed(2)}
         </button>
       </header>
+
+      <p className="mx-5 mb-1 rounded-full bg-accent/25 px-4 py-1.5 text-center text-xs font-bold text-accent-foreground">
+        DEMO · rutas, horarios y avisos son de ejemplo
+      </p>
 
       <main className="flex-1 px-5 pb-28 pt-2">
         {tab === "inicio" && <HomeScreen status={status} onPlan={() => setTab("rutas")} />}

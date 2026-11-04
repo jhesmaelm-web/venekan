@@ -179,7 +179,7 @@ export function PayScreen({ balance, history, onTopUp }: {
             setRef("");
           }}>
           <div className="rounded-2xl bg-muted p-3 text-sm">
-            <p className="flex items-center gap-2 font-semibold"><Smartphone className="size-4" /> Paga a Vámonos C.A.</p>
+            <p className="flex items-center gap-2 font-semibold"><Smartphone className="size-4" /> Paga a Venekan C.A.</p>
             <p className="text-muted-foreground">Banco de Venezuela (0102) · J-12345678-9 · 0414-000-0000</p>
           </div>
           <div className="space-y-1"><Label>Tu banco</Label>
