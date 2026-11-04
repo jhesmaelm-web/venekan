@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep demo wallet accounting in a shared pure module so multi-fare charges, emergency credit, and debt repayment use the same tested rules.
+- Tap & Go currently validates by screen touch in the demo; never present this as connected NFC or a verified bank payment.
