@@ -3,7 +3,8 @@ import { Bus, CheckCircle2, MapPin, Navigation, Repeat, Star } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { nextArrival, stopById, type Line, type Trip } from "@/lib/transit";
 import { TransitMap, pointAlong } from "./TransitMap";
-import { FakeQr } from "./FakeQr";
+import { TapPayment } from "./TapPayment";
+import type { WalletState } from "@/lib/wallet";
 
 // 1 segundo real = 10 segundos simulados, para que la demo no tarde minutos reales.
 const SPEED = 10;
@@ -16,11 +17,11 @@ const fmtBs = (n: number) => `Bs ${n.toFixed(2).replace(".", ",")}`;
 function approachPath(line: Line, from: string) {
   const i = line.stops.indexOf(from);
   const j = i > 0 ? i - 1 : i + 1;
-  return [line.stops[j]!, from];
+  return [line.stops[j] ?? from, from];
 }
 
-export function LiveScreen({ trip, balance, onPay, onTopUp, onPlan, onDone }: {
-  trip: Trip | null; balance: number; onPay: (l: Line) => void; onTopUp: () => void; onPlan: () => void; onDone: () => void;
+export function LiveScreen({ trip, wallet, onPay, onTopUp, onPlan, onDone }: {
+  trip: Trip | null; wallet: WalletState; onPay: (l: Line, count: number) => boolean; onTopUp: () => void; onPlan: () => void; onDone: () => void;
 }) {
   const [legIdx, setLegIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("esperando");
@@ -62,7 +63,7 @@ export function LiveScreen({ trip, balance, onPay, onTopUp, onPlan, onDone }: {
     );
   }
 
-  const driver = DRIVERS[(leg.line.code.charCodeAt(0) + legIdx) % DRIVERS.length]!;
+  const driver = DRIVERS[(leg.line.code.charCodeAt(0) + legIdx) % DRIVERS.length] ?? DRIVERS[0];
   const plate = `AB${leg.line.code}CD`;
   let vehicle = null;
   if (phase === "esperando") vehicle = pointAlong(approachPath(leg.line, leg.from), Math.min(1, elapsed / total));
@@ -72,7 +73,7 @@ export function LiveScreen({ trip, balance, onPay, onTopUp, onPlan, onDone }: {
 
   const remaining = Math.max(0, Math.ceil((total - elapsed) / 60));
   const rideLeft = Math.max(0, Math.ceil((leg.minutes * 60 - elapsed) / 60));
-  const finalStop = trip.legs[trip.legs.length - 1]!.to;
+  const finalStop = trip.legs.at(-1)?.to ?? leg.to;
 
   return (
     <div className="space-y-4">
@@ -111,7 +112,7 @@ export function LiveScreen({ trip, balance, onPay, onTopUp, onPlan, onDone }: {
             <p className="font-display text-5xl font-extrabold">{rideLeft} <span className="text-xl">min</span></p>
             <p className="mt-1 text-sm">
               Bájate en <b>{stopById(leg.to).name}</b>
-              {legIdx < trip.legs.length - 1 && <> y transborda a la <b>{trip.legs[legIdx + 1]!.line.code}</b></>}
+               {legIdx < trip.legs.length - 1 && <> y transborda a la <b>{trip.legs[legIdx + 1]?.line.code}</b></>}
             </p>
           </div>
         )}
@@ -143,23 +144,15 @@ export function LiveScreen({ trip, balance, onPay, onTopUp, onPlan, onDone }: {
         )}
 
         {phase === "pagar" && (
-          <div className="space-y-3 text-center">
-            <div className="flex justify-center"><FakeQr value={`${plate}-${legIdx}`} size={190} /></div>
-            <p className="text-sm text-muted-foreground">Muéstrale este código al chofer · {fmtBs(leg.line.fare)}</p>
-            {balance >= leg.line.fare ? (
-              <Button size="lg" className="w-full rounded-2xl" onClick={() => { onPay(leg.line); setElapsed(0); setPhase("abordo"); }}>
-                Pagar {fmtBs(leg.line.fare)} con mi saldo
-              </Button>
-            ) : (
-              <Button size="lg" variant="secondary" className="w-full rounded-2xl" onClick={onTopUp}>Saldo insuficiente · recargar</Button>
-            )}
-          </div>
+          <TapPayment key={legIdx} wallet={wallet} fare={leg.line.fare} code={leg.line.code}
+            onPay={(count) => onPay(leg.line, count)} onTopUp={onTopUp}
+            onContinue={() => { setElapsed(0); setPhase("abordo"); }} />
         )}
 
         {phase === "fin" ? (
           <Button size="lg" className="w-full rounded-2xl" onClick={onDone}>Terminar viaje</Button>
         ) : (
-          <button onClick={onDone} className="w-full text-sm text-muted-foreground underline">Cancelar viaje</button>
+          <Button variant="link" onClick={onDone} className="w-full text-sm text-muted-foreground">Cancelar viaje</Button>
         )}
       </div>
     </div>

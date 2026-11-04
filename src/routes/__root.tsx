@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Venekan — Transporte público en Caracas" },
-      { name: "description", content: "Planifica tu ruta, mira cuándo llega tu camioneta y paga con QR en Caracas." },
+      { name: "description", content: "Planifica tu ruta, mira cuándo llega tu camioneta y prueba Tap & Go a bordo en la demo de Venekan para Caracas." },
       { name: "theme-color", content: "#D93A4F" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

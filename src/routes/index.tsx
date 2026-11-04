@@ -1,18 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Home, Navigation, Route as RouteIcon, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { LINES, type Line, type Trip } from "@/lib/transit";
 import { LiveScreen } from "@/components/transit/LiveScreen";
 import { AlertsScreen, HomeScreen, PayScreen, PlanScreen, type Alert, type Payment } from "@/components/transit/screens";
+import { chargeFares, topUpWallet, type WalletState } from "@/lib/wallet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Venekan — Camionetas de Caracas en tu móvil" },
-      { name: "description", content: "Pregunta cómo llegar, qué camioneta agarrar y dónde transbordar. Paga con QR o Pago Móvil y recibe avisos de tráfico en vivo." },
+      { name: "description", content: "Planifica tus rutas y transbordos en Caracas. Prueba Tap & Go a bordo, saldo digital y recargas por Pago Móvil en la demo de Venekan." },
       { property: "og:title", content: "Venekan — Camionetas de Caracas en tu móvil" },
-      { property: "og:description", content: "Rutas, horarios de llegada, pago con QR y tráfico en vivo en Caracas." },
+      { property: "og:description", content: "Demo de rutas, horarios de llegada y pago Tap & Go a bordo de las camionetas de Caracas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,7 +43,9 @@ type Tab = "inicio" | "rutas" | "vivo" | "pagar" | "avisos";
 function App() {
   const [tab, setTab] = useState<Tab>("inicio");
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [balance, setBalance] = useState(150);
+  const [wallet, setWallet] = useState<WalletState>({ balance: 150, emergencyUsed: 0 });
+  const walletRef = useRef(wallet);
+  const balance = wallet.balance;
   const [history, setHistory] = useState<Payment[]>([]);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -80,20 +83,27 @@ function App() {
       <main className="flex-1 px-5 pb-28 pt-2">
         {tab === "inicio" && <HomeScreen status={status} onPlan={() => setTab("rutas")} />}
         {tab === "rutas" && <PlanScreen onTrack={(t) => { setTrip(t); setTab("vivo"); }} />}
-        {tab === "vivo" && (
-          <LiveScreen key={trip ? JSON.stringify(trip.legs.map((l) => l.from + l.to)) : "none"} trip={trip} balance={balance}
+        {(tab === "vivo" || trip) && (
+          <div hidden={tab !== "vivo"}>
+          <LiveScreen key={trip ? JSON.stringify(trip.legs.map((l) => l.from + l.to)) : "none"} trip={trip} wallet={wallet}
             onPlan={() => setTab("rutas")} onTopUp={() => setTab("pagar")}
             onDone={() => { setTrip(null); setTab("inicio"); }}
-            onPay={(l: Line) => {
-              setBalance((b) => b - l.fare);
-              setHistory((h) => [{ id: uid++, label: `Pasaje ruta ${l.code}`, amount: -l.fare, time: new Date() }, ...h]);
-              toast.success(`¡Pasaje pagado! Ruta ${l.code}`, { description: "Buen viaje 🚌" });
+            onPay={(l: Line, count: number) => {
+              const next = chargeFares(walletRef.current, l.fare, count);
+              if (!next) return false;
+              walletRef.current = next;
+              setWallet(next);
+              setHistory((h) => [{ id: uid++, label: `${count} ${count === 1 ? "pasaje" : "pasajes"} · Ruta ${l.code}`, amount: -l.fare * count, time: new Date() }, ...h]);
+              return true;
             }} />
+          </div>
         )}
         {tab === "pagar" && (
-          <PayScreen balance={balance} history={history}
+          <PayScreen balance={balance} emergencyUsed={wallet.emergencyUsed} history={history}
             onTopUp={(n, ref) => {
-              setBalance((b) => b + n);
+              const next = topUpWallet(walletRef.current, n);
+              walletRef.current = next;
+              setWallet(next);
               setHistory((h) => [{ id: uid++, label: `Recarga Pago Móvil · Ref ${ref}`, amount: n, time: new Date() }, ...h]);
               toast.success("Recarga confirmada", { description: `Se sumaron Bs ${n.toFixed(2)} a tu saldo` });
             }} />
