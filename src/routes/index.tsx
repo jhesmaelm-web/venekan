@@ -7,7 +7,7 @@ import { LiveScreen } from "@/components/transit/LiveScreen";
 import { AlertsScreen, HomeScreen, PayScreen, PlanScreen, type Alert, type Payment } from "@/components/transit/screens";
 import { Button } from "@/components/ui/button";
 import { PassengerWelcome } from "@/components/transit/PassengerWelcome";
-import { DEMO_WELCOME_KEY } from "@/lib/passenger-demo";
+import { DEMO_WELCOME_KEY, isReturningPassenger } from "@/lib/passenger-demo";
 import { chargeFares, topUpWallet, type WalletState } from "@/lib/wallet";
 
 export const Route = createFileRoute("/")({
@@ -57,7 +57,7 @@ function App() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    try { setWelcomed(localStorage.getItem(DEMO_WELCOME_KEY) === "yes"); } catch { /* Continúa sin almacenamiento. */ }
+    try { setWelcomed(isReturningPassenger(localStorage.getItem(DEMO_WELCOME_KEY))); } catch { /* Continúa sin almacenamiento. */ }
     setMounted(true);
     setAlerts([makeAlert(), makeAlert(), makeAlert()].map((a) => ({ ...a, title: `Ejemplo · ${a.title}` })));
   }, []);

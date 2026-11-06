@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LINES, STOPS, TRANSFER_MINUTES, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
-import { TransitMap } from "./TransitMap";
 import { EMERGENCY_FARES } from "@/lib/wallet";
 
 export type Alert = { id: number; level: "alto" | "medio" | "info"; title: string; body: string; time: Date; lineId?: string };
@@ -95,7 +94,6 @@ export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
           <Button size="lg" className="h-14 w-full rounded-2xl text-base" onClick={() => onTrack(trip)}>
             <Navigation /> Seguir en vivo
           </Button>
-          <TransitMap trip={trip} />
           <ol className="trip-timeline">
             <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"><Footprints className="size-5" /></span><div className="pt-1"><p className="font-bold">Camina a la parada</p><p className="text-sm text-muted-foreground">{stopById(from).name} · 3 min de ejemplo</p></div></li>
             {trip.legs.map((leg, i) => {
