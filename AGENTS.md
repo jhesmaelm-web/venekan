@@ -11,3 +11,5 @@
 
 - Keep demo wallet accounting in a shared pure module so multi-fare charges, emergency credit, and debt repayment use the same tested rules.
 - Tap & Go currently validates by screen touch in the demo; never present this as connected NFC or a verified bank payment.
+- Passenger onboarding is a client-only demo; store only a completion marker locally, never the entered phone, to recognize returning browsers without claiming real registration.
+- Demo payment preview states must not mutate wallet accounting; real demo fare charges continue through the shared wallet module.

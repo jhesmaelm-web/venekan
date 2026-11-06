@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
-import { ArrowDownUp, Clock, MapPin, Repeat, Smartphone, Wallet, Navigation, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { ArrowDownUp, Clock, MapPin, Repeat, Smartphone, Wallet, Navigation, AlertTriangle, CheckCircle2, Info, Bus, Footprints, Search, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LINES, STOPS, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
-import { TransitMap } from "./TransitMap";
+import { LINES, STOPS, TRANSFER_MINUTES, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
 import { EMERGENCY_FARES } from "@/lib/wallet";
 
 export type Alert = { id: number; level: "alto" | "medio" | "info"; title: string; body: string; time: Date; lineId?: string };
@@ -34,43 +33,28 @@ function StopSelect({ value, onChange, label }: { value: string; onChange: (v: s
 }
 
 /* ---------- Inicio ---------- */
-export function HomeScreen({ status, onPlan }: { status: Record<string, Alert["level"] | undefined>; onPlan: () => void }) {
-  const [stop, setStop] = useState("chacaito");
-  const now = new Date();
-  const lines = LINES.filter((l) => l.stops.includes(stop));
+export function HomeScreen({ status, onPlan, name, balance, onWallet }: { status: Record<string, Alert["level"] | undefined>; onPlan: () => void; name: string; balance: number; onWallet: () => void }) {
+  const line = LINES.find((item) => item.id === "l1");
+  if (!line) return null;
   return (
-    <div className="space-y-5">
-      <TransitMap focusStop={stop} />
-      <button onClick={onPlan} className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-card">
-        <MapPin className="text-accent" />
-        <span className="flex-1 font-semibold">¿A dónde vas hoy?</span>
-        <span className="text-sm text-muted-foreground">Planificar</span>
-      </button>
-      <section className="space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="text-xl font-bold">Próximas camionetas</h2>
-          <div className="w-44"><StopSelect value={stop} onChange={setStop} label="Parada" /></div>
-        </div>
-        {lines.map((l) => {
-          const m = nextArrival(l, stop, now);
-          const st = status[l.id];
-          return (
-            <div key={l.id} className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
-              <LineBadge line={l} />
-              <div className="flex-1">
-                <p className="font-semibold leading-tight">{l.name}</p>
-                <p className={`text-xs ${st === "alto" ? "text-destructive" : st === "medio" ? "text-warning" : "text-success"}`}>
-                  {st === "alto" ? "Tráfico pesado · posible retraso" : st === "medio" ? "Tráfico moderado" : "Tráfico fluido"}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-display text-2xl font-extrabold leading-none">{m}<span className="text-sm font-semibold"> min</span></p>
-                <p className="text-xs text-muted-foreground">{fmtTime(new Date(now.getTime() + m * 60000))}</p>
-              </div>
-            </div>
-          );
-        })}
+    <div className="space-y-6">
+      <section className="pt-3">
+        <p className="text-sm text-muted-foreground">Qué bueno verte por aquí</p>
+        <h1 className="mt-1 break-words text-3xl font-extrabold">Hola, {name.split(" ")[0]} <span className="text-primary">✦</span></h1>
+        <Button variant="outline" className="mt-6 h-16 w-full justify-start gap-3 bg-card px-4 text-base font-semibold shadow-card" onClick={onPlan}><Search className="text-primary" /> ¿A dónde vas hoy? <ArrowRight className="ml-auto" /></Button>
       </section>
+      <section>
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-bold">Tu camioneta más cercana</h2><MapPin className="size-4 text-primary" /></div>
+        <article className="overflow-hidden rounded-lg border bg-card shadow-card">
+          <div className="flex items-center gap-3 p-4"><div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Bus /></div><div className="min-w-0 flex-1"><p className="text-xs font-bold text-muted-foreground">LÍNEA {line.code}</p><h3 className="mt-1 font-extrabold">Hacia Chacaíto</h3></div><span className="rounded-full bg-primary px-3 py-2 text-sm font-extrabold text-primary-foreground">4 min</span></div>
+          <div className="flex items-center gap-2 border-t px-4 py-3 text-xs text-muted-foreground"><MapPin className="size-4 shrink-0" /> Parada de Petare <span className="ml-auto">{status[line.id] === "alto" ? "Posible retraso" : "Llegada de ejemplo"}</span></div>
+          <Button variant="ghost" className="h-12 w-full justify-between rounded-none border-t px-4 text-primary" onClick={onPlan}>Ver ruta <ArrowRight /></Button>
+        </article>
+      </section>
+      <Button variant="secondary" className="h-auto min-h-24 w-full justify-between whitespace-normal rounded-lg p-4 text-left shadow-card" onClick={onWallet}>
+        <span><span className="flex items-center gap-2 text-xs font-medium text-secondary-foreground/70"><Wallet className="size-4" /> Tu saldo</span><span className="mt-2 block text-2xl font-extrabold">{fmtBs(balance)}</span></span><span className="flex items-center gap-1 text-xs font-bold text-accent">Recargar <ArrowRight /></span>
+      </Button>
+      <div className="flex items-center gap-3 border-t pt-4"><span className="flex size-10 items-center justify-center rounded-full bg-accent/25"><Navigation className="size-5" /></span><div><p className="text-sm font-bold">Caracas se mueve contigo.</p><p className="text-xs text-muted-foreground">Tu próxima parada está más cerca.</p></div></div>
     </div>
   );
 }
@@ -86,10 +70,10 @@ export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold">¿Cómo llego?</h1>
-      <div className="relative space-y-2 rounded-3xl bg-secondary p-4">
-        <Label className="text-secondary-foreground/70">Desde</Label>
+      <div className="relative space-y-2 border-b pb-5">
+        <Label className="text-muted-foreground">Desde</Label>
         <StopSelect value={from} onChange={setFrom} label="Origen" />
-        <Label className="text-secondary-foreground/70">Hasta</Label>
+        <Label className="text-muted-foreground">Hasta</Label>
         <StopSelect value={to} onChange={setTo} label="Destino" />
         <Button size="icon" variant="default" aria-label="Invertir" className="absolute right-6 top-[42%] rounded-full shadow-card"
           onClick={() => { setFrom(to); setTo(from); }}><ArrowDownUp /></Button>
@@ -110,41 +94,18 @@ export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
           <Button size="lg" className="h-14 w-full rounded-2xl text-base" onClick={() => onTrack(trip)}>
             <Navigation /> Seguir en vivo
           </Button>
-          <TransitMap trip={trip} />
-          <ol className="space-y-3">
+          <ol className="trip-timeline">
+            <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"><Footprints className="size-5" /></span><div className="pt-1"><p className="font-bold">Camina a la parada</p><p className="text-sm text-muted-foreground">{stopById(from).name} · 3 min de ejemplo</p></div></li>
             {trip.legs.map((leg, i) => {
               const wait = nextArrival(leg.line, leg.from, new Date(clock));
-              const depart = new Date(clock + wait * 60000);
-              clock = depart.getTime() + leg.minutes * 60000;
-              return (
-                <li key={i} className="space-y-2">
-                  {i > 0 && (
-                    <div className="flex items-center gap-2 px-2 text-sm font-semibold text-accent">
-                      <Repeat className="size-4" /> Transborda en {stopById(leg.from).name}
-                    </div>
-                  )}
-                  <div className="rounded-2xl bg-card p-4 shadow-card">
-                    <div className="flex items-center gap-3">
-                      <LineBadge line={leg.line} />
-                      <div className="flex-1">
-                        <p className="font-semibold">Agarra la camioneta {leg.line.code}</p>
-                        <p className="text-xs text-muted-foreground">Dirección {stopById(leg.to).name}</p>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center gap-4 text-sm">
-                      <span className="flex items-center gap-1"><Clock className="size-4 text-muted-foreground" /> Pasa {fmtTime(depart)} ({wait} min)</span>
-                      <span className="text-muted-foreground">{leg.stops.length - 1} paradas · {leg.minutes} min</span>
-                    </div>
-                    <p className="mt-2 text-sm">
-                      <b>{stopById(leg.from).name}</b> → <b>{stopById(leg.to).name}</b>
-                    </p>
-                  </div>
-                </li>
-              );
+              clock += (wait + leg.minutes + (i > 0 ? TRANSFER_MINUTES : 0)) * 60000;
+              return <div key={i} className="contents">
+                {i > 0 && <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/25"><Repeat className="size-5" /></span><div className="pt-1"><p className="font-bold">Transbordo en {stopById(leg.from).name}</p><p className="text-sm text-muted-foreground">Cambio a línea {leg.line.code} · {TRANSFER_MINUTES} min</p></div></li>}
+                <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted"><MapPin className="size-5" /></span><div className="pt-1"><p className="font-bold">Espera en {stopById(leg.from).name}</p><p className="text-sm text-muted-foreground">Próxima camioneta · {wait} min</p></div></li>
+                <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bus className="size-5" /></span><div className="min-w-0 flex-1 rounded-lg border bg-card p-3"><p className="font-bold">Camioneta {leg.line.code}</p><p className="mt-1 text-sm">{stopById(leg.from).name} → {stopById(leg.to).name}</p><p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-4" /> {leg.minutes} min · {leg.stops.length - 1} paradas · {fmtBs(leg.line.fare)}</p></div></li>
+              </div>;
             })}
-            <li className="flex items-center gap-2 px-2 font-semibold text-success">
-              <CheckCircle2 className="size-5" /> Llegas a {stopById(to).name} a las {fmtTime(new Date(clock))}
-            </li>
+            <li className="flex gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground"><CheckCircle2 className="size-5" /></span><div className="pt-1"><p className="font-bold">Llegas a {stopById(to).name}</p><p className="text-sm text-muted-foreground">Llegada estimada · {fmtTime(new Date(clock))}</p></div></li>
           </ol>
         </>
       )}
@@ -189,7 +150,7 @@ export function PayScreen({ balance, emergencyUsed, history, onTopUp }: {
           </div>
           <div className="space-y-1"><Label>Tu banco</Label>
             <Select value={bank} onValueChange={setBank}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {([["0102", "Banco de Venezuela"], ["0134", "Banesco"], ["0105", "Mercantil"], ["0108", "Provincial"], ["0191", "BNC"]] as const).map(([c, n]) => <SelectItem key={c} value={c}>{c} · {n}</SelectItem>)}
               </SelectContent>

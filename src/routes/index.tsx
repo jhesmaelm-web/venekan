@@ -5,14 +5,17 @@ import { toast } from "sonner";
 import { LINES, type Line, type Trip } from "@/lib/transit";
 import { LiveScreen } from "@/components/transit/LiveScreen";
 import { AlertsScreen, HomeScreen, PayScreen, PlanScreen, type Alert, type Payment } from "@/components/transit/screens";
+import { Button } from "@/components/ui/button";
+import { PassengerWelcome } from "@/components/transit/PassengerWelcome";
+import { DEMO_WELCOME_KEY, isReturningPassenger } from "@/lib/passenger-demo";
 import { chargeFares, topUpWallet, type WalletState } from "@/lib/wallet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Venekan — Camionetas de Caracas en tu móvil" },
+      { title: "Venekan — Transporte público en Caracas" },
       { name: "description", content: "Planifica tus rutas y transbordos en Caracas. Prueba Tap & Go a bordo, saldo digital y recargas por Pago Móvil en la demo de Venekan." },
-      { property: "og:title", content: "Venekan — Camionetas de Caracas en tu móvil" },
+      { property: "og:title", content: "Venekan — Transporte público en Caracas" },
       { property: "og:description", content: "Demo de rutas, horarios de llegada y pago Tap & Go a bordo de las camionetas de Caracas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,9 +35,10 @@ const TEMPLATES: Array<(p: string) => Pick<Alert, "level" | "title" | "body">> =
 
 let uid = 1;
 function makeAlert(): Alert {
-  const line = LINES[Math.floor(Math.random() * LINES.length)]!;
-  const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]!;
-  const t = pick(TEMPLATES)(pick(PLACES));
+  const line = LINES[Math.floor(Math.random() * LINES.length)] ?? LINES[0];
+  const template = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
+  if (!line || !template) throw new Error("Faltan datos de ejemplo");
+  const t = template(PLACES[Math.floor(Math.random() * PLACES.length)] ?? "Caracas");
   return { id: uid++, time: new Date(), lineId: line.id, ...t };
 }
 
@@ -48,9 +52,12 @@ function App() {
   const balance = wallet.balance;
   const [history, setHistory] = useState<Payment[]>([]);
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [welcomed, setWelcomed] = useState(false);
+  const [name, setName] = useState("Viajero");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    try { setWelcomed(isReturningPassenger(localStorage.getItem(DEMO_WELCOME_KEY))); } catch { /* Continúa sin almacenamiento. */ }
     setMounted(true);
     setAlerts([makeAlert(), makeAlert(), makeAlert()].map((a) => ({ ...a, title: `Ejemplo · ${a.title}` })));
   }, []);
@@ -64,16 +71,18 @@ function App() {
   // Horarios y saldo dependen de la hora local: se muestran solo en el navegador.
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
+  if (!welcomed) return <div className="mx-auto max-w-[390px]"><PassengerWelcome onComplete={(passengerName) => { setName(passengerName.trim()); setWelcomed(true); try { localStorage.setItem(DEMO_WELCOME_KEY, "yes"); } catch { /* La demo funciona sin almacenamiento. */ } }} /></div>;
+
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
+    <div className="mx-auto flex min-h-screen max-w-[390px] flex-col bg-background">
       <header className="flex items-center justify-between px-5 pb-2 pt-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Caracas</p>
           <p className="font-display text-2xl font-extrabold lowercase">venekan<span className="text-accent">.</span></p>
         </div>
-        <button onClick={() => setTab("pagar")} className="rounded-full bg-secondary px-4 py-2 font-display text-sm font-bold text-secondary-foreground">
+        <Button variant="secondary" onClick={() => setTab("pagar")} className="rounded-full bg-secondary px-4 py-2 font-display text-sm font-bold text-secondary-foreground">
           Bs {balance.toFixed(2)}
-        </button>
+        </Button>
       </header>
 
       <p className="mx-5 mb-1 rounded-full bg-accent/25 px-4 py-1.5 text-center text-xs font-bold text-accent-foreground">
@@ -81,7 +90,7 @@ function App() {
       </p>
 
       <main className="flex-1 px-5 pb-28 pt-2">
-        {tab === "inicio" && <HomeScreen status={status} onPlan={() => setTab("rutas")} />}
+        {tab === "inicio" && <HomeScreen status={status} name={name} balance={balance} onWallet={() => setTab("pagar")} onPlan={() => setTab("rutas")} />}
         {tab === "rutas" && <PlanScreen onTrack={(t) => { setTrip(t); setTab("vivo"); }} />}
         {(tab === "vivo" || trip) && (
           <div hidden={tab !== "vivo"}>
@@ -111,14 +120,14 @@ function App() {
         {tab === "avisos" && <AlertsScreen alerts={alerts} />}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md px-4 pb-4">
+      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[390px] px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-5 rounded-3xl bg-secondary p-2 shadow-card">
           {nav.map(([id, label, Icon]) => (
-            <button key={id} onClick={() => setTab(id)}
-              className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-xs font-semibold transition-colors ${tab === id ? "bg-primary text-primary-foreground" : "text-secondary-foreground/70"}`}>
+            <Button variant="ghost" key={id} onClick={() => setTab(id)}
+              className={`relative flex h-14 flex-col items-center gap-0.5 rounded-xl px-0 py-2 text-xs font-semibold transition-colors ${tab === id ? "bg-primary text-primary-foreground" : "text-secondary-foreground/70"}`}>
               <Icon className="size-5" />
               {label}
-            </button>
+            </Button>
           ))}
         </div>
       </nav>
