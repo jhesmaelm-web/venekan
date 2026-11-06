@@ -74,12 +74,17 @@ export function LiveScreen({ trip, wallet, onPay, onTopUp, onPlan, onDone }: {
   const remaining = Math.max(0, Math.ceil((total - elapsed) / 60));
   const rideLeft = Math.max(0, Math.ceil((leg.minutes * 60 - elapsed) / 60));
   const finalStop = trip.legs.at(-1)?.to ?? leg.to;
+  const progress = Math.min(1, elapsed / (leg.minutes * 60));
+  const nextStopId = phase === "abordo" ? leg.stops[Math.min(leg.stops.length - 1, Math.floor(progress * (leg.stops.length - 1)) + 1)] ?? leg.to : leg.from;
 
   return (
-    <div className="space-y-4">
-      <TransitMap trip={trip} vehicle={vehicle} focusStop={phase === "esperando" ? leg.from : undefined} />
+    <div>
+      <div className="mb-3 flex items-center justify-between"><h1 className="text-2xl font-extrabold">Tu viaje en vivo</h1><span className="text-xs font-bold text-primary">DEMO</span></div>
+      <TransitMap className="rounded-b-none" trip={trip} vehicle={vehicle} focusStop={phase === "esperando" ? leg.from : undefined} />
 
-      <div className="space-y-4 rounded-3xl bg-card p-5 shadow-card">
+      <div className="relative space-y-4 rounded-b-lg border-x border-b bg-card p-4">
+        <div className="mx-auto h-1 w-9 rounded-full bg-border" />
+        {phase !== "fin" && <div className="flex items-center justify-between gap-3 border-b pb-3"><div className="min-w-0"><p className="text-xs font-bold text-primary">LÍNEA {leg.line.code}</p><p className="mt-1 text-sm font-semibold">Próxima parada: {stopById(nextStopId).name}</p></div><span className="shrink-0 rounded-full bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">{phase === "abordo" ? rideLeft : remaining} min</span></div>}
         {trip.legs.length > 1 && (
           <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <Repeat className="size-4" /> Tramo {legIdx + 1} de {trip.legs.length}
