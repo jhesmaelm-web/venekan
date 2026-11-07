@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { ArrowDownUp, Clock, MapPin, Repeat, Smartphone, Wallet, Navigation, AlertTriangle, CheckCircle2, Info, Bus, Footprints, Search, ArrowRight } from "lucide-react";
+import { CreditCard, Plus, ArrowDownUp, Clock, MapPin, Repeat, Smartphone, Wallet, Navigation, AlertTriangle, CheckCircle2, Info, Bus, Footprints, Search, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LINES, STOPS, TRANSFER_MINUTES, nextArrival, planTrip, stopById, type Line, type Trip } from "@/lib/transit";
 import { EMERGENCY_FARES } from "@/lib/wallet";
@@ -114,39 +115,39 @@ export function PlanScreen({ onTrack }: { onTrack: (trip: Trip) => void }) {
 }
 
 /* ---------- Pagar ---------- */
-export function PayScreen({ balance, emergencyUsed, history, onTopUp }: {
-  balance: number; emergencyUsed: number; history: Payment[]; onTopUp: (amount: number, ref: string) => void;
+export function PayScreen({ balance, emergencyUsed, emergencyEnabled, onEmergency, history, onTopUp }: {
+  balance: number; emergencyUsed: number; emergencyEnabled: boolean; onEmergency: (v: boolean) => void; history: Payment[]; onTopUp: (amount: number, ref: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("200");
   const [phone, setPhone] = useState("");
   const [ref, setRef] = useState("");
   const [bank, setBank] = useState("0102");
+  const [auto, setAuto] = useState(false);
 
   return (
     <div className="space-y-5">
       <div className="rounded-3xl bg-secondary p-5 text-secondary-foreground shadow-card">
         <p className="flex items-center gap-2 text-sm opacity-70"><Wallet className="size-4" /> {balance < 0 ? "Saldo en negativo" : "Saldo disponible"}</p>
         <p className="mt-1 font-display text-4xl font-extrabold">{fmtBs(balance)}</p>
+        <Button className="mt-4 h-12 w-full rounded-2xl" onClick={() => setOpen((o) => !o)}><Plus /> Recargar</Button>
       </div>
 
-      <section className="space-y-2 border-b pb-4">
-        <h2 className="font-bold">Crédito de emergencia</h2>
-        <p className="text-sm">{Math.max(0, EMERGENCY_FARES - emergencyUsed).toLocaleString("es-VE", { maximumFractionDigits: 2 })} de {EMERGENCY_FARES} pasajes disponibles</p>
-        {balance < 0 && <p className="text-sm text-destructive">Deuda pendiente: {fmtBs(-balance)}. Tu próxima recarga cancela primero esta deuda.</p>}
-      </section>
+      {open && (
         <form className="space-y-3 rounded-3xl bg-card p-5 shadow-card"
           onSubmit={(e) => {
             e.preventDefault();
-            const n = Number(amount);
+            const n = Number(amount.replace(",", "."));
             if (!Number.isFinite(n) || n <= 0) { toast.error("Monto inválido"); return; }
             if (!/^04\d{9}$/.test(phone)) { toast.error("Teléfono inválido (ej. 04141234567)"); return; }
-            if (ref.length < 4) { toast.error("Coloca la referencia del pago"); return; }
+            if (!/^\d{4,}$/.test(ref)) { toast.error("La referencia debe tener 4 o más dígitos"); return; }
             onTopUp(n, ref);
-            setRef("");
+            setRef(""); setOpen(false);
           }}>
+          <h2 className="font-bold">Recarga por Pago Móvil</h2>
           <div className="rounded-2xl bg-muted p-3 text-sm">
             <p className="flex items-center gap-2 font-semibold"><Smartphone className="size-4" /> Paga a Venekan C.A.</p>
-            <p className="text-muted-foreground">Banco de Venezuela (0102) · J-12345678-9 · 0414-000-0000</p>
+            <p className="text-muted-foreground">Datos de ejemplo · Banco de Venezuela (0102) · J-12345678-9 · 0414-000-0000</p>
           </div>
           <div className="space-y-1"><Label>Tu banco</Label>
             <Select value={bank} onValueChange={setBank}>
@@ -159,10 +160,28 @@ export function PayScreen({ balance, emergencyUsed, history, onTopUp }: {
           <div className="space-y-1"><Label htmlFor="phone">Teléfono emisor</Label><Input id="phone" inputMode="numeric" placeholder="04141234567" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} /></div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1"><Label htmlFor="amt">Monto (Bs)</Label><Input id="amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-            <div className="space-y-1"><Label htmlFor="ref">Referencia</Label><Input id="ref" inputMode="numeric" placeholder="123456" value={ref} onChange={(e) => setRef(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="ref">Referencia</Label><Input id="ref" inputMode="numeric" placeholder="123456" value={ref} onChange={(e) => setRef(e.target.value.replace(/\D/g, ""))} /></div>
           </div>
           <Button type="submit" size="lg" className="w-full rounded-2xl">Confirmar recarga</Button>
         </form>
+      )}
+
+      <section className="space-y-3 rounded-3xl bg-card p-5 shadow-card">
+        <div className="flex items-center justify-between gap-3">
+          <div><h2 className="font-bold">Crédito de emergencia</h2><p className="text-sm text-muted-foreground">Quedar en negativo hasta {EMERGENCY_FARES} pasajes</p></div>
+          <Switch aria-label="Crédito de emergencia" checked={emergencyEnabled} onCheckedChange={onEmergency} />
+        </div>
+        {emergencyEnabled && <p className="text-sm">{Math.max(0, EMERGENCY_FARES - emergencyUsed).toLocaleString("es-VE", { maximumFractionDigits: 2 })} de {EMERGENCY_FARES} pasajes disponibles</p>}
+        {balance < 0 && <p className="text-sm text-destructive">Deuda pendiente: {fmtBs(-balance)}. Tu próxima recarga cancela primero esta deuda.</p>}
+      </section>
+
+      <section className="space-y-3 rounded-3xl bg-card p-5 shadow-card">
+        <div className="flex items-center justify-between gap-3">
+          <div><h2 className="font-bold">Recarga automática</h2><p className="text-sm text-muted-foreground">Recarga Bs 200 cuando bajes de Bs 50</p></div>
+          <Switch aria-label="Recarga automática" checked={auto} onCheckedChange={setAuto} />
+        </div>
+        {auto && <div className="flex items-center gap-3 rounded-2xl bg-muted p-3 text-sm"><CreditCard className="size-5 text-primary" /><div><p className="font-semibold">Tarjeta de respaldo •••• 4821</p><p className="text-xs text-muted-foreground">Ejemplo · no se hará ningún cobro real</p></div></div>}
+      </section>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">Movimientos</h2>
