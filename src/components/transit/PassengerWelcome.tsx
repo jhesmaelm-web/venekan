@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Phone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,28 +12,33 @@ export function PassengerWelcome({ onComplete }: { onComplete: (name: string) =>
   const [code, setCode] = useState("");
   return (
     <div className={`welcome-screen flex min-h-dvh flex-col px-6 pb-10 pt-8 ${step === 0 ? "welcome-dots bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
-      <div className="flex items-center justify-between">
-        <p className={`font-extrabold ${step === 0 ? "text-5xl" : "text-2xl"}`}>venekan<span className="text-accent">.</span></p>
-        {step > 0 && step < 3 && <Button variant="ghost" size="icon" aria-label="Volver" onClick={() => setStep(step - 1)}><ArrowLeft /></Button>}
-      </div>
-      <p className={`mt-5 rounded-lg px-3 py-2 text-center text-[11px] font-bold ${step === 0 ? "bg-primary-foreground/10" : "bg-accent/25 text-accent-foreground"}`}>DEMO · rutas, horarios y avisos son de ejemplo</p>
-      {step === 0 ? <>
-        <div className="flex flex-1 flex-col justify-center py-8">
-          <div className="mb-8 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4" /> Caracas, a tu ritmo</div>
-          <h1 className="max-w-xs text-4xl font-extrabold leading-tight">Tu camioneta,<br />sin adivinar.</h1>
-          <svg viewBox="0 0 320 170" role="img" aria-label="Camioneta Venekan" className="my-8 w-full text-accent">
-            <path d="M20 146H300" stroke="var(--primary-foreground)" strokeWidth="2" strokeDasharray="7 8" opacity=".5" />
-            <path d="M55 40Q55 22 74 22H228Q245 22 252 42L279 104V133H42V69Q42 55 55 55Z" fill="var(--accent)" />
-            <path d="M70 39H119V80H70ZM132 39H181V80H132ZM194 39H225L244 80H194Z" fill="var(--secondary)" />
-            <path d="M55 95H267" stroke="var(--primary)" strokeWidth="8" />
-            <path d="M139 94H176V132H139Z" fill="var(--secondary)" />
-            <circle cx="91" cy="133" r="20" fill="var(--secondary)" /><circle cx="91" cy="133" r="8" fill="var(--primary-foreground)" />
-            <circle cx="233" cy="133" r="20" fill="var(--secondary)" /><circle cx="233" cy="133" r="8" fill="var(--primary-foreground)" />
-            <rect x="261" y="108" width="12" height="8" rx="2" fill="var(--primary-foreground)" />
-          </svg>
+      {step === 0 ? <div className="flex flex-1 flex-col justify-between pt-10">
+        <div>
+          <p className="text-[44px] font-extrabold leading-none tracking-[-0.04em]">venekan<span className="ml-0.5 inline-block size-3 rounded-full bg-accent" /></p>
+          <p className="mt-4 inline-block rounded-full bg-primary-foreground/15 px-3 py-1 text-[11px] font-bold">DEMO · rutas, horarios y avisos son de ejemplo</p>
         </div>
-        <Button className="h-14 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90" onClick={() => setStep(1)}>Empezar <ArrowRight /></Button>
-      </> : step === 3 ? <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <svg viewBox="0 0 334 220" className="w-full" fill="none" aria-hidden="true">
+          <path d="M20 190 C70 190,60 120,120 120 S200 160,230 90 S280 40,314 24" stroke="var(--primary-foreground)" strokeOpacity=".45" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 14" />
+          <circle cx="20" cy="190" r="9" fill="var(--primary-foreground)" />
+          <circle cx="120" cy="120" r="9" fill="var(--primary-foreground)" />
+          <circle cx="314" cy="24" r="13" fill="var(--primary-foreground)" />
+          <circle cx="314" cy="24" r="5" fill="var(--primary)" />
+          <circle cx="230" cy="90" r="22" fill="var(--accent)" fillOpacity=".3" />
+          <circle cx="230" cy="90" r="13" fill="var(--accent)" />
+        </svg>
+        <div>
+          <h1 className="mb-3 text-[44px] font-extrabold leading-[1.02] tracking-[-0.04em]">Tu camioneta, <span className="text-accent">sin adivinar.</span></h1>
+          <p className="mb-7 text-base leading-normal">Mira por dónde viene tu ruta y paga sin efectivo.</p>
+          <Button className="h-[52px] w-full rounded-2xl bg-accent text-[17px] font-extrabold text-accent-foreground hover:bg-accent/90" onClick={() => setStep(1)}>Empezar</Button>
+          <Button variant="ghost" className="mt-3 h-12 w-full font-bold text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => onComplete("Viajero")}>Ya tengo cuenta</Button>
+        </div>
+      </div> : <>
+      <div className="flex items-center justify-between">
+        <p className="text-2xl font-extrabold">venekan<span className="text-accent">.</span></p>
+        {step < 3 && <Button variant="ghost" size="icon" aria-label="Volver" onClick={() => setStep(step - 1)}><ArrowLeft /></Button>}
+      </div>
+      <p className="mt-5 rounded-lg bg-accent/25 px-3 py-2 text-center text-[11px] font-bold text-accent-foreground">DEMO · rutas, horarios y avisos son de ejemplo</p>
+      {step === 3 ? <div className="flex flex-1 flex-col items-center justify-center text-center">
         <div className="success-pop mb-6 flex size-24 items-center justify-center rounded-full bg-success text-success-foreground"><Check className="size-12" /></div>
         <h1 className="text-3xl font-extrabold">¡Tu cuenta está lista!</h1>
         <p className="mt-3 text-muted-foreground">¡Qué bueno tenerte aquí, {name.split(" ")[0]}!</p>
@@ -50,6 +55,7 @@ export function PassengerWelcome({ onComplete }: { onComplete: (name: string) =>
         </div> : <div className="space-y-2"><Label htmlFor="passenger-code">Código de 6 dígitos</Label><Input id="passenger-code" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" value={code} maxLength={6} required pattern="[0-9]{6}" onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-16 bg-card text-center text-3xl font-bold" /></div>}
         <Button type="submit" className="mb-2 mt-auto h-14 w-full text-base font-bold" disabled={step === 1 ? !name.trim() || phone.length < 7 : !isDemoCodeValid(code)}>{step === 1 ? "Continuar" : "Verificar"} <ArrowRight /></Button>
       </form>}
+      </>}
     </div>
   );
 }
