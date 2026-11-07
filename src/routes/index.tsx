@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Bell, Home, Navigation, Route as RouteIcon, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -84,6 +84,7 @@ function App() {
           Bs {balance.toFixed(2)}
         </Button>
       </header>
+      <Link to="/chofer" className="mx-5 mb-2 text-right text-xs font-semibold text-primary underline">Modo chofer (demo)</Link>
 
       <p className="mx-5 mb-1 rounded-full bg-accent/25 px-4 py-1.5 text-center text-xs font-bold text-accent-foreground">
         DEMO · rutas, horarios y avisos son de ejemplo
@@ -108,7 +109,8 @@ function App() {
           </div>
         )}
         {tab === "pagar" && (
-          <PayScreen balance={balance} emergencyUsed={wallet.emergencyUsed} history={history}
+          <PayScreen balance={balance} emergencyUsed={wallet.emergencyUsed} emergencyEnabled={wallet.emergencyEnabled !== false} history={history}
+            onEmergency={(v) => { const next = { ...walletRef.current, emergencyEnabled: v }; walletRef.current = next; setWallet(next); }}
             onTopUp={(n, ref) => {
               const next = topUpWallet(walletRef.current, n);
               walletRef.current = next;

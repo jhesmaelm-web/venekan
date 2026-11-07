@@ -22,4 +22,8 @@ describe("cobro a bordo", () => {
     expect(chargeFares({ balance: 150, emergencyUsed: 0 }, 40, 0)).toBeNull();
     expect(chargeFares({ balance: 150, emergencyUsed: 0 }, 40, 1.5)).toBeNull();
   });
+  it("sin crédito de emergencia rechaza pasajes sin saldo", () => {
+    expect(chargeFares({ balance: 20, emergencyUsed: 0, emergencyEnabled: false }, 40, 1)).toBeNull();
+    expect(chargeFares({ balance: 40, emergencyUsed: 0, emergencyEnabled: false }, 40, 1)).toEqual({ balance: 0, emergencyUsed: 0, emergencyEnabled: false });
+  });
 });
