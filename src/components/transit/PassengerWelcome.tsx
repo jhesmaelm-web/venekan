@@ -11,8 +11,8 @@ export function PassengerWelcome({ onComplete }: { onComplete: (name: string) =>
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   return (
-    <div className={`welcome-screen flex min-h-dvh flex-col px-6 pb-10 pt-8 ${step === 0 ? "welcome-dots bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
-      {step === 0 ? <div className="flex flex-1 flex-col justify-between pt-10">
+    <div className={`welcome-screen flex min-h-dvh flex-col ${step === 0 ? "px-7 pb-10 pt-[72px]" : "px-6 pb-10 pt-8"} ${step === 0 ? "welcome-dots bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
+      {step === 0 ? <div className="flex flex-1 flex-col justify-between ">
         <div>
           <p className="text-[44px] font-extrabold leading-none tracking-[-0.04em]">venekan<span className="ml-0.5 inline-block size-3 rounded-full bg-accent" /></p>
           <p className="mt-4 inline-block rounded-full bg-primary-foreground/15 px-3 py-1 text-[11px] font-bold">DEMO · rutas, horarios y avisos son de ejemplo</p>

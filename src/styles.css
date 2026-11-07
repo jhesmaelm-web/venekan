@@ -132,7 +132,7 @@
 @keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.2); opacity: 0 } }
 @utility pulse-ring { animation: pulse-ring 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
 
-.welcome-dots { background-image: radial-gradient(color-mix(in oklab, var(--primary-foreground) 16%, transparent) 1px, transparent 1px); background-size: 18px 18px; }
+.welcome-dots { background-image: radial-gradient(color-mix(in oklab, var(--primary-foreground) 16%, transparent) 2px, transparent 2.6px); background-size: 30px 30px; }
 .welcome-screen { min-height: max(700px, 100dvh); }
 .validator-pulse { animation: validator-breathe 2.5s ease-in-out infinite; }
 .success-pop { animation: success-pop .45s ease-out both; }
