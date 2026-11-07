@@ -2,7 +2,7 @@
 - [x] Completar Saldo con Pago Móvil, ajustes y movimientos.
 - [x] Dejar Avisos con ejemplos fijos sin generación aleatoria.
 - [x] Crear modo chofer y cierre de jornada simulado en /chofer.
-- [ ] Verificar recargas, interruptores y cierre de jornada a 390px.
+- [x] Verificar recargas, interruptores y cierre de jornada a 390px.
 - [x] Mejorar bienvenida, registro, verificación e inicio del pasajero.
 - [x] Mejorar pasos de rutas, seguimiento y estados de pago de ejemplo.
 - [x] Verificar flujo del pasajero a 390px y visitante recurrente.
