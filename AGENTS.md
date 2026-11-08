@@ -13,3 +13,4 @@
 - Tap & Go currently validates by screen touch in the demo; never present this as connected NFC or a verified bank payment.
 - Passenger onboarding is a client-only demo; store only a completion marker locally, never the entered phone, to recognize returning browsers without claiming real registration.
 - Demo payment preview states must not mutate wallet accounting; real demo fare charges continue through the shared wallet module.
+- Keep router/start/server/styles entry files only under src/; duplicate copies at the project root break the published build (page loads blank).
