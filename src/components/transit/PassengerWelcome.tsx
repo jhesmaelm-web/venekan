@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Phone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,29 +10,32 @@ export function PassengerWelcome({ onComplete }: { onComplete: (name: string) =>
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
+  const [returning, setReturning] = useState(false);
   return (
-    <div className={`welcome-screen flex min-h-dvh flex-col px-6 pb-10 pt-8 ${step === 0 ? "welcome-dots bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
+    <div className={`welcome-screen flex min-h-dvh flex-col px-7 pb-[max(28px,env(safe-area-inset-bottom))] pt-[max(64px,env(safe-area-inset-top))] ${step === 0 ? "welcome-dots bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
       <div className="flex items-center justify-between">
-        <p className={`font-extrabold ${step === 0 ? "text-5xl" : "text-2xl"}`}>venekan<span className="text-accent">.</span></p>
+        <p className={`flex items-baseline font-extrabold leading-none ${step === 0 ? "text-[44px]" : "text-2xl"}`}>venekan<span aria-label="." className={`${step === 0 ? "size-3" : "size-2"} ml-0.5 inline-block rounded-full bg-accent`} /></p>
         {step > 0 && step < 3 && <Button variant="ghost" size="icon" aria-label="Volver" onClick={() => setStep(step - 1)}><ArrowLeft /></Button>}
       </div>
       <p className={`mt-5 rounded-lg px-3 py-2 text-center text-[11px] font-bold ${step === 0 ? "bg-primary-foreground/10" : "bg-accent/25 text-accent-foreground"}`}>DEMO · rutas, horarios y avisos son de ejemplo</p>
       {step === 0 ? <>
-        <div className="flex flex-1 flex-col justify-center py-8">
-          <div className="mb-8 flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4" /> Caracas, a tu ritmo</div>
-          <h1 className="max-w-xs text-4xl font-extrabold leading-tight">Tu camioneta,<br />sin adivinar.</h1>
-          <svg viewBox="0 0 320 170" role="img" aria-label="Camioneta Venekan" className="my-8 w-full text-accent">
-            <path d="M20 146H300" stroke="var(--primary-foreground)" strokeWidth="2" strokeDasharray="7 8" opacity=".5" />
-            <path d="M55 40Q55 22 74 22H228Q245 22 252 42L279 104V133H42V69Q42 55 55 55Z" fill="var(--accent)" />
-            <path d="M70 39H119V80H70ZM132 39H181V80H132ZM194 39H225L244 80H194Z" fill="var(--secondary)" />
-            <path d="M55 95H267" stroke="var(--primary)" strokeWidth="8" />
-            <path d="M139 94H176V132H139Z" fill="var(--secondary)" />
-            <circle cx="91" cy="133" r="20" fill="var(--secondary)" /><circle cx="91" cy="133" r="8" fill="var(--primary-foreground)" />
-            <circle cx="233" cy="133" r="20" fill="var(--secondary)" /><circle cx="233" cy="133" r="8" fill="var(--primary-foreground)" />
-            <rect x="261" y="108" width="12" height="8" rx="2" fill="var(--primary-foreground)" />
+        <div className="flex flex-1 items-center py-8">
+          <svg viewBox="0 0 334 220" aria-hidden="true" fill="none" className="aspect-[334/220] w-full">
+            <path d="M20 190 C70 190,60 120,120 120 S200 160,230 90 S280 40,314 24" stroke="var(--primary-foreground)" strokeOpacity=".45" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 14" />
+            <circle cx="20" cy="190" r="9" fill="var(--primary-foreground)" />
+            <circle cx="120" cy="120" r="9" fill="var(--primary-foreground)" />
+            <circle cx="314" cy="24" r="13" fill="var(--primary-foreground)" />
+            <circle cx="314" cy="24" r="5" fill="var(--primary)" />
+            <circle cx="230" cy="90" r="22" fill="var(--accent)" fillOpacity=".3" />
+            <circle cx="230" cy="90" r="13" fill="var(--accent)" />
           </svg>
         </div>
-        <Button className="h-14 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90" onClick={() => setStep(1)}>Empezar <ArrowRight /></Button>
+        <div>
+          <h1 className="mb-3 text-[44px] font-extrabold leading-[1.06]">Tu camioneta, <span className="text-accent">sin adivinar.</span></h1>
+          <p className="mb-7 text-base leading-relaxed">Mira por dónde viene tu ruta y paga sin efectivo.</p>
+          <Button className="h-14 w-full rounded-2xl bg-accent text-[17px] font-extrabold text-accent-foreground hover:bg-accent/90" onClick={() => { setReturning(false); setStep(1); }}>Empezar</Button>
+          <Button variant="ghost" className="mt-3 h-12 w-full font-bold text-primary-foreground underline underline-offset-4 hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => { setReturning(true); setStep(1); }}>Ya tengo cuenta</Button>
+        </div>
       </> : step === 3 ? <div className="flex flex-1 flex-col items-center justify-center text-center">
         <div className="success-pop mb-6 flex size-24 items-center justify-center rounded-full bg-success text-success-foreground"><Check className="size-12" /></div>
         <h1 className="text-3xl font-extrabold">¡Tu cuenta está lista!</h1>
@@ -42,8 +45,8 @@ export function PassengerWelcome({ onComplete }: { onComplete: (name: string) =>
       </div> : <form className="flex flex-1 flex-col pt-12" onSubmit={(event) => { event.preventDefault(); if (step === 1 && name.trim() && phone.length >= 7) setStep(2); else if (step === 2 && isDemoCodeValid(code)) setStep(3); }}>
         <div className="mb-6 flex size-14 items-center justify-center rounded-full bg-accent/25 text-foreground">{step === 1 ? <UserRound /> : <Phone />}</div>
         <p className="mb-2 text-xs font-bold text-primary">{step === 1 ? "01 · TU PERFIL" : "02 · VERIFICACIÓN"}</p>
-        <h1 className="text-3xl font-extrabold">{step === 1 ? "Vamos a conocernos" : "Verifica tu número"}</h1>
-        <p className="mb-8 mt-3 text-sm text-muted-foreground">{step === 1 ? "Tu nombre y tu teléfono, y seguimos." : "DEMO · no enviamos SMS. Cualquier código de 6 dígitos sirve."}</p>
+        <h1 className="text-3xl font-extrabold">{step === 1 ? returning ? "Inicia sesión" : "Vamos a conocernos" : "Verifica tu número"}</h1>
+        <p className="mb-8 mt-3 text-sm text-muted-foreground">{step === 1 ? returning ? "Acceso de ejemplo · no usamos cuentas reales." : "Tu nombre y tu teléfono, y seguimos." : "DEMO · no enviamos SMS. Cualquier código de 6 dígitos sirve."}</p>
         {step === 1 ? <div className="space-y-5">
           <div className="space-y-2"><Label htmlFor="passenger-name">Nombre</Label><Input id="passenger-name" autoComplete="given-name" placeholder="Tu nombre" value={name} maxLength={40} required onChange={(e) => setName(e.target.value)} className="h-14 bg-card" /></div>
           <div className="space-y-2"><Label htmlFor="passenger-phone">Número de teléfono</Label><Input id="passenger-phone" type="tel" autoComplete="tel" placeholder="0414 123 4567" value={phone} required minLength={7} maxLength={15} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className="h-14 bg-card" /></div>

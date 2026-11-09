@@ -122,6 +122,10 @@ function App() {
         {tab === "avisos" && <AlertsScreen alerts={alerts} />}
       </main>
 
+      <footer className="px-5 pb-28 text-center">
+        <Button variant="ghost" className="text-xs text-muted-foreground underline" onClick={() => setWelcomed(false)}>Ver bienvenida</Button>
+      </footer>
+
       <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[390px] px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="grid grid-cols-5 rounded-3xl bg-secondary p-2 shadow-card">
           {nav.map(([id, label, Icon]) => (
